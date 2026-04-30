@@ -1,0 +1,4 @@
+Running: xsim.dir/contador_tb_behav/xsimk -simmode gui -wdb contador_tb_behav.wdb -simrunnum 0 -socket 42073
+Design successfully loaded
+Design Loading Memory Usage: 177456 KB (Peak: 177512 KB)
+Design Loading CPU Usage: 640 ms

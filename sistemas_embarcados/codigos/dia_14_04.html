@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Cálculo do IMC</title>
+</head>
+<body>
+  <script>
+function calcularIMC(){
+      var falta_parametro = 0;
+      var peso = document.getElementById("peso").value;
+      if(peso==""){
+        alert("O campo peso é obrigatório!");
+        falta_parametro=1;
+      }
+      var altura = document.getElementById("altura").value;
+      if(altura==""){
+        alert("O campo altura é obrigatório!"); 
+        falta_parametro=1;
+      }
+      var imc = peso / (altura ** 2);
+      var faixa_classificacao;
+            if(imc < 18.5){
+        faixa_classificacao = "baixo peso"; 
+      }
+      else if( imc>18.5 && imc<24.99){
+        faixa_classificacao = "normal";
+      }
+      else if( imc>24.99 && imc<29.99){
+        faixa_classificacao = "sobrepeso";
+      }
+      else if(imc>30){
+        faixa_classificacao = "obesidade";      
+      }
+      if(falta_parametro==0){
+        document.getElementById("resultado").innerHTML = `${imc.toFixed(2)}`; 
+        document.getElementById("classificacao").innerHTML = faixa_classificacao; 
+      }
+    }
+    function ajuda() 
+    {
+      alert("Este formulário irá ajudá-lo a calcular seu IMC e consequentemente ver se está dentro ou fora do peso!");
+    }
+  </script>
+
+      <h1><center>Calculadora de IMC</center></h1> 
+    <form>
+
+      <label for="peso">Peso (kg):</label>
+      <input type="text" id="peso" name="peso" required><br><br>
+  
+      <label for="altura">Altura (m):</label>
+      <input type="text" id="altura" name="altura" required><br><br>
+  
+      <button class="css_botao btn btn-primary" type="button" onclick="calcularIMC()"> Calcular IMC</button>
+
+      <button class="css_botao btn btn-primary" type="button" onclick="ajuda()">Ajuda</button>
+
+      <br><br>
+      <h3>O seu IMC é de: <span id="resultado"></span></h3>
+      <h3>Classificação: <span id="classificacao"></span></h3>
+      <br><br>
+      <img src="imc_imagem.png">
+      <br><br>
+    </form> 
+</body>
+</html>

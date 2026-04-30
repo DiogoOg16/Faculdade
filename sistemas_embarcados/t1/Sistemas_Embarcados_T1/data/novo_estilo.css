@@ -1,0 +1,77 @@
+/* Fundo da pagina */
+body {
+    background-color: #e9ecef; 
+    margin: 0;
+    font-family: Arial, sans-serif;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    text-align: center; /* Centraliza o conteúdo */
+}
+
+.custom-header {
+    background-color: #ffffff;
+    padding: 20px 0;
+    margin-bottom: 20px;
+    border-bottom: 2px solid #dee2e6;
+}
+
+.container {
+    flex: 1;
+}
+
+/* Estilo para os ícones */
+.sensor-icon {
+    width: 28px;
+    height: 28px;
+    vertical-align: middle;
+    margin-right: 12px;
+}
+
+.sensor-card {
+    background: white;
+    padding: 20px;
+    border-radius: 10px;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+    display: inline-block;
+    text-align: left; /* Alinha o texto dentro do card à esquerda */
+    min-width: 300px;
+}
+
+.sensor-labels {
+    font-size: 1.2rem;
+    margin-bottom: 15px;
+    color: #333;
+}
+
+.sensor-labels b {
+    color: #0d6efd; 
+}
+
+.custom-footer {
+    margin-top: auto;
+    background-color: #212529;
+    color: white;
+    text-align: center;
+    padding: 15px 0;
+}
+
+.button-rele {
+    background-color: #0d6efd;
+    color: white;
+    padding: 12px 24px;
+    font-size: 16px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-block;
+    margin-top: 10px;
+}
+
+.badge {
+    padding: 5px 12px;
+    background-color: #ffc107;
+    border-radius: 4px;
+    color: #000;
+}

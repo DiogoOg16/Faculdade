@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="refresh" content="1">
+    <link rel="stylesheet" type="text/css" href="novo_estilo.css">  
+    <title>ESP32 Sensores - PUCRS</title>
+</head>
+<body>
+    <header class="custom-header">
+        <h1>Monitoramento de Sensores</h1>
+        <p>Sistema RTOS | ESP32 | Memorial 1</p>
+    </header>
+
+    <main class="container">
+        <div class="sensor-card">
+            <p class="sensor-labels">
+                <img src="/temp.jpg" class="sensor-icon"> Temperatura: <b>%TEMP%</b><sup class="units">&deg;C</sup>
+            </p> 
+            <p class="sensor-labels">
+                <img src="/umidade.jpg" class="sensor-icon"> Umidade: <b>%UMID%</b><sup class="units">&#37;</sup>
+            </p> 
+            <p class="sensor-labels">
+                <img src="/car.jpg" class="sensor-icon"> Monóxido de Carbono: <b>%CO%</b><sup class="units">ppm</sup>
+            </p> 
+            <p class="sensor-labels">
+                <img src="/alt.jpg" class="sensor-icon"> Altitude: <b>%ALTI%</b><sup class="units">m</sup>
+            </p> 
+            <p class="sensor-labels">
+                <img src="/pres.jpg" class="sensor-icon"> Pressão: <b>%PRES%</b><sup class="units">hPa</sup>
+            </p>
+        </div>
+
+        <hr>
+
+        <div class="status-section">
+            <h3>
+                <img src="/%IMG_VENT%.jpg" class="sensor-icon"> 
+                Status do Ventilador: <span class="badge">%STATUS_VENT%</span>
+            </h3>
+            <p><small>(Liga > 30°C | Desliga < 25°C)</small></p>
+        </div>
+
+        <hr>
+
+        <div class="control-section">
+            <h3>Controle do Relé</h3>
+            <p>Status Atual: <b>%STATUS_RELE%</b></p>
+            <a href="/rele"><button class="button-rele">Alternar Relé</button></a>
+        </div>
+    </main>
+
+    <footer class="custom-footer">
+        <p>Autor: Diogo Klafke Ogochi</p>
+        <p><a href="mailto:d.klafke@edu.pucrs.br">d.klafke@edu.pucrs.br</a></p>
+    </footer> 
+</body>
+</html>

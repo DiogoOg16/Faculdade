@@ -1,0 +1,24 @@
+%01/04/26
+clc;
+clear all;
+close all;
+
+%a)
+s = tf('s');
+Ga = 10/(s^2 + 3*s + 2);
+figure(1)
+step(Ga);
+grid on;
+
+figure(2);
+step(Ga*s);
+grid on;
+
+L = 18 *
+
+%% 
+
+
+%b)
+
+Gb = 1/s*(s+1)*(s+5);
