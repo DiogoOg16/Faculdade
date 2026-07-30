@@ -1,0 +1,115 @@
+import sys
+from PyQt5.QtWidgets import QApplication, QMainWindow
+from PyQt5.uic import loadUi
+from PyQt5.QtCore import pyqtSignal
+
+import paho.mqtt.client as mqtt
+
+
+BROKER = "localhost"
+PORTA = 1883
+
+
+class Janela(QMainWindow):
+    atualizaTemp = pyqtSignal(str)
+    atualizaTemp = pyqtSignal(str)
+    atualizaLumi = pyqtSignal(str)
+    atualizaPres = pyqtSignal(str)
+    atualizaStatus = pyqtSignal(str)
+
+    def __init__(self):
+        super().__init__()
+
+        loadUi("mainwindow.ui", self)
+
+        # Conecta o sinal ao campo da interface
+        self.atualizaTemp.connect(self.temp_v.setPlainText)
+
+        self.client = mqtt.Client()
+
+        self.client.on_connect = self.on_connect
+        self.client.on_message = self.on_message
+
+        self.client.connect(BROKER, PORTA, 60)
+        self.client.loop_start()
+
+        # BOTOES
+        self.pushButton.clicked.connect(self.armar)
+        self.pushButton_2.clicked.connect(self.desarmar)
+
+        self.pushButton_3.clicked.connect(self.ligar_led)
+        self.pushButton_4.clicked.connect(self.desligar_led)
+
+        self.atualizaTemp.connect(self.temp_v.setPlainText)
+        self.atualizaLumi.connect(self.lumi_v.setPlainText)
+        self.atualizaPres.connect(self.pres_v.setPlainText)
+        self.atualizaStatus.connect(self.status_v.setPlainText)
+
+    # MQTT
+
+    def on_connect(self, client, userdata, flags, rc):
+
+        print("Conectado ao broker")
+
+        client.subscribe("galpao/temperatura")
+        client.subscribe("galpao/luminosidade")
+        client.subscribe("galpao/presenca")
+        client.subscribe("galpao/status")
+
+    # def on_message(self, client, userdata, msg):
+
+    #     valor = msg.payload.decode()
+
+    #     print(msg.topic, valor)
+
+    #     if msg.topic == "galpao/temperatura":
+    #         self.temp_v.setPlainText(valor)
+
+    #     elif msg.topic == "galpao/luminosidade":
+    #         self.lumi_v.setPlainText(valor)
+
+    #     elif msg.topic == "galpao/presenca":
+    #         self.pres_v.setPlainText(valor)
+
+    #     elif msg.topic == "galpao/status":
+    #         self.status_v.setPlainText(valor)
+
+    def on_message(self, client, userdata, msg):
+
+        valor = msg.payload.decode()
+
+        if msg.topic == "galpao/temperatura":
+            self.atualizaTemp.emit(valor)
+
+        elif msg.topic == "galpao/luminosidade":
+            self.atualizaLumi.emit(valor)
+
+        elif msg.topic == "galpao/presenca":
+            self.atualizaPres.emit(valor)
+
+        elif msg.topic == "galpao/status":
+            self.atualizaStatus.emit(valor)
+
+        print("Recebido:", msg.topic, valor)
+
+    # BOTOES
+
+    def armar(self):
+        self.client.publish("galpao/comando/armar", "ON")
+
+    def desarmar(self):
+        self.client.publish("galpao/comando/armar", "OFF")
+
+    def ligar_led(self):
+        self.client.publish("galpao/comando/led", "ON")
+
+    def desligar_led(self):
+        self.client.publish("galpao/comando/led", "OFF")
+
+
+app = QApplication(sys.argv)
+
+janela = Janela()
+janela.show()
+
+sys.exit(app.exec_())

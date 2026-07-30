@@ -1,0 +1,188 @@
+#include <Arduino.h>
+#include <WiFi.h>
+#include <PubSubClient.h>
+
+const char* ssid = "diogo";
+const char* password = "diogoogochi";
+
+const char* mqtt_server = "10.188.68.125";
+
+WiFiClient espClient;
+PubSubClient client(espClient);
+
+bool emergencia = false;
+bool pedidoPedestre = false;
+
+unsigned long ultimoEstado = 0;
+int estado = 0;
+
+void publicaEstado()
+{
+    switch(estado)
+    {
+        case 0:
+            client.publish("semaforo/protasio","VERDE");
+            client.publish("semaforo/saturnino","VERMELHO");
+            client.publish("semaforo/pedestre","AGUARDE");
+            break;
+
+        case 1:
+            client.publish("semaforo/protasio","AMARELO");
+            client.publish("semaforo/saturnino","VERMELHO");
+            client.publish("semaforo/pedestre","AGUARDE");
+            break;
+
+        case 2:
+            client.publish("semaforo/protasio","VERMELHO");
+            client.publish("semaforo/saturnino","VERDE");
+            client.publish("semaforo/pedestre","AGUARDE");
+            break;
+
+        case 3:
+            client.publish("semaforo/protasio","VERMELHO");
+            client.publish("semaforo/saturnino","AMARELO");
+            client.publish("semaforo/pedestre","AGUARDE");
+            break;
+
+        case 4:
+            client.publish("semaforo/protasio","VERMELHO");
+            client.publish("semaforo/saturnino","VERMELHO");
+            client.publish("semaforo/pedestre","ATRAVESSAR");
+            break;
+    }
+}
+
+void callback(char* topic, byte* payload, unsigned int length)
+{
+    String msg = "";
+
+    for(unsigned int i=0;i<length;i++)
+        msg += (char)payload[i];
+
+    String topico(topic);
+
+    if(topico == "semaforo/comando/emergencia")
+    {
+        if(msg == "ON")
+        {
+            emergencia = true;
+            client.publish("semaforo/log",
+                           "Modo emergencia ativado");
+        }
+        else
+        {
+            emergencia = false;
+            client.publish("semaforo/log",
+                           "Modo emergencia desativado");
+        }
+    }
+
+    if(topico == "semaforo/comando/pedestre")
+    {
+        pedidoPedestre = true;
+
+        client.publish("semaforo/log",
+                       "Travessia solicitada");
+    }
+}
+
+void conectaWifi()
+{
+    WiFi.begin(ssid,password);
+
+    while(WiFi.status()!=WL_CONNECTED)
+    {
+        delay(500);
+    }
+}
+
+void conectaMQTT()
+{
+    while(!client.connected())
+    {
+        if(client.connect("ESP32Semaforo"))
+        {
+            client.subscribe("semaforo/comando/emergencia");
+            client.subscribe("semaforo/comando/pedestre");
+        }
+        else
+        {
+            delay(2000);
+        }
+    }
+}
+
+void setup()
+{
+    Serial.begin(115200);
+
+    conectaWifi();
+
+    client.setServer(mqtt_server,1883);
+    client.setCallback(callback);
+
+    conectaMQTT();
+
+    publicaEstado();
+}
+
+void loop()
+{
+    if(!client.connected())
+        conectaMQTT();
+
+    client.loop();
+
+    if(emergencia)
+    {
+        static bool ligado=false;
+        static unsigned long t=0;
+
+        if(millis()-t > 1000)
+        {
+            t = millis();
+
+            ligado = !ligado;
+
+            if(ligado)
+            {
+                client.publish("semaforo/protasio","AMARELO");
+                client.publish("semaforo/saturnino","AMARELO");
+            }
+            else
+            {
+                client.publish("semaforo/protasio","OFF");
+                client.publish("semaforo/saturnino","OFF");
+            }
+        }
+
+        return;
+    }
+
+    if(pedidoPedestre)
+    {
+        estado = 4;
+        publicaEstado();
+
+        delay(5000);
+
+        pedidoPedestre = false;
+
+        estado = 0;
+        publicaEstado();
+
+        return;
+    }
+
+    if(millis() - ultimoEstado > 10000)
+    {
+        ultimoEstado = millis();
+
+        estado++;
+
+        if(estado > 3)
+            estado = 0;
+
+        publicaEstado();
+    }
+}
